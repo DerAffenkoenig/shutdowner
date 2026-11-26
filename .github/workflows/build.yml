@@ -1,0 +1,19 @@
+name: Build Windows EXE
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - run: go install github.com/tc-hib/go-winres@latest
+      - run: ~/go/bin/go-winres make --arch amd64
+      - run: GOOS=windows GOARCH=amd64 go build -ldflags="-H windowsgui -s -w" -o Shutdowner.exe .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shutdowner
+          path: Shutdowner.exe
